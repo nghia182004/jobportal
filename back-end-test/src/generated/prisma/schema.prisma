@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id        Int    @id @default(autoincrement())
+  firstname String
+  lastname  String
+}
+
+model User {
+  id           Int     @id @default(autoincrement())
+  username     String
+  password     String
+  refreshToken String?
+  roles        Roles? // One-to-one relationship
+}
+
+model Roles {
+  id     Int  @id @default(autoincrement())
+  User   Int  @default(2001)
+  Editor Int?
+  Admin  Int?
+  userId Int  @unique // Foreign key to User
+  user   User @relation(fields: [userId], references: [id])
+}

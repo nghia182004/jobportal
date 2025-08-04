@@ -1,0 +1,160 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+  output     = "../src/generated/prisma/client"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id        Int    @id @default(autoincrement())
+  firstname String
+  lastname  String
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  username       String
+  password       String
+  refreshToken   String?
+  gmail          String?
+  activeResumeId Int?
+  contact        String?
+  profileImage   String?
+  appliedJobs    AppliedJobs[]
+  companies      Company[]
+  followers      Followers[]
+  jobs           Job[]
+  resumes        Resumes[]
+  roles          Roles?
+  savedusers     savedUsers[]
+}
+
+model AppliedJobs {
+  id        Int      @id @default(autoincrement())
+  jobId     Int
+  userId    Int
+  appliedAt DateTime @default(now())
+  job       Job      @relation(fields: [jobId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onUpdate: NoAction)
+}
+
+model Resumes {
+  id       Int      @id @default(autoincrement())
+  name     String
+  url      String
+  userId   Int
+  createAt DateTime @default(now())
+  updateAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Roles {
+  id     Int  @id @default(autoincrement())
+  User   Int?
+  Editor Int?
+  Admin  Int?
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model Tag {
+  id    Int    @id @default(autoincrement())
+  value String
+  jobId Int
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model savedUsers {
+  id     Int  @id @default(autoincrement())
+  jobId  Int
+  userId Int
+  job    Job  @relation(fields: [jobId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onUpdate: NoAction)
+}
+
+model Job {
+  id                Int           @id @default(autoincrement())
+  userId            Int
+  title             String
+  description       String?       @db.NVarChar(Max)
+  short_description String?
+  imageUrl          String?
+  isPublished       Boolean       @default(false)
+  shiftTiming       String?
+  hourlyRate        String?
+  yearsOfExperience String?
+  workMode          String?
+  createAt          DateTime      @default(now())
+  updateAt          DateTime      @default(now())
+  categoryId        Int?
+  companyId         Int?
+  appliedJobs       AppliedJobs[]
+  attachments       Attachments[]
+  category          Category?     @relation(fields: [categoryId], references: [id])
+  company           Company?      @relation(fields: [companyId], references: [id])
+  user              User          @relation(fields: [userId], references: [id], onUpdate: NoAction)
+  savedUsers        savedUsers[]
+  tags              Tag[]
+}
+
+model Attachments {
+  id    Int    @id @default(autoincrement())
+  jobId Int
+  name  String
+  url   String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model Company {
+  id             Int         @id @default(autoincrement())
+  name           String
+  description    String?
+  logo           String?
+  coverImage     String?
+  mail           String?
+  website        String?
+  linkedIn       String?
+  address_line_1 String?
+  address_line_2 String?
+  city           String?
+  state          String?
+  zipcode        String?
+  overview       String?     @db.NVarChar(Max)
+  whyJoinUs      String?     @db.NVarChar(Max)
+  createAt       DateTime    @default(now())
+  updateAt       DateTime    @default(now())
+  userId         Int
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  followers      Followers[]
+  jobs           Job[]
+}
+
+model Followers {
+  id        Int     @id @default(autoincrement())
+  companyId Int
+  userId    Int
+  company   Company @relation(fields: [companyId], references: [id])
+  user      User    @relation(fields: [userId], references: [id], onUpdate: NoAction)
+}
+
+model Category {
+  id       Int      @id @default(autoincrement())
+  name     String   @unique
+  createAt DateTime @default(now())
+  updateAt DateTime @default(now())
+  jobs     Job[]
+}
+
+model sysdiagrams {
+  name         String @db.NVarChar(128)
+  principal_id Int
+  diagram_id   Int    @id(map: "PK__sysdiagr__C2B05B6173765366") @default(autoincrement())
+  version      Int?
+  definition   Bytes?
+
+  @@unique([principal_id, name], map: "UK_principal_name")
+}

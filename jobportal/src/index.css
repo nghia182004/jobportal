@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@tailwind utilities;
+@import "tw-animate-css";
+
+@plugin 'tailwind-scrollbar';
+:root {
+  height: 100%;
+  --destructive: 0 84.2% 60.2%;
+}
+
+.text-destructive {
+  color: hsl(var(--destructive));
+}
+
+.border-destructive {
+  border-color: hsl(var(--destructive));
+}
+
+.ql-container {
+  font-size: 16px !important;
+}
+.scroll-container {
+  scroll-behavior: smooth;
+}

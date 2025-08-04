@@ -1,0 +1,10 @@
+import axios from "axios";
+const BASE_URL = "https://myjobportalapi-ajbbfycyfyc4d6c2.eastus-01.azurewebsites.net" || "http://localhost:3500"
+export default axios.create({
+    baseURL: BASE_URL
+})
+export const axiosPrivate = axios.create({
+    baseURL: BASE_URL,
+    headers: { "Content-Type": "application/json" },
+    withCredentials: true
+})
